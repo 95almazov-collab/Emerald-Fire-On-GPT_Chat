@@ -1,5 +1,4 @@
 {
   "parent": "minecraft:block/cross",
-  "textures": {"cross": "minecraft:block/fire_0"},
-  "render_type": "minecraft:cutout"
+  "textures": {"cross": "emeraldfire:block/emerald_fire"}
 }
