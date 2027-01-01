@@ -3,6 +3,7 @@ package com.example.emeraldfire.world;
 import com.example.emeraldfire.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -31,7 +32,7 @@ public class EmeraldFireBlock extends Block {
 
     @Override
     public void onPlace(BlockState state, Level level, BlockPos pos, BlockState oldState, boolean moving) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide && !oldState.is(this)) {
             level.scheduleTick(pos, this, 8);
         }
     }
@@ -49,16 +50,21 @@ public class EmeraldFireBlock extends Block {
         for (Direction direction : Direction.values()) {
             BlockPos next = pos.relative(direction);
             BlockState nextState = level.getBlockState(next);
+
+            // Bedrock is indestructible and also cannot be replaced by emerald fire.
             if (nextState.is(Blocks.BEDROCK) || nextState.is(ModBlocks.EMERALD_FIRE.get())) {
                 continue;
             }
 
-            if (nextState.isAir()) {
+            if (nextState.isAir() || nextState.canBeReplaced()) {
                 if (random.nextInt(100) < 24) {
                     level.setBlock(next, defaultBlockState(), 3);
                 }
             } else if (random.nextInt(100) < 38) {
-                level.setBlock(next, defaultBlockState(), 3);
+                // Destroy any ordinary block (including obsidian), without drops, then ignite its space.
+                if (level.destroyBlock(next, false)) {
+                    level.setBlock(next, defaultBlockState(), 3);
+                }
             }
         }
 
@@ -70,10 +76,9 @@ public class EmeraldFireBlock extends Block {
         double x = pos.getX() + 0.2 + random.nextDouble() * 0.6;
         double y = pos.getY() + 0.2 + random.nextDouble() * 0.6;
         double z = pos.getZ() + 0.2 + random.nextDouble() * 0.6;
-        level.addParticle(net.minecraft.core.particles.ParticleTypes.WITCH, x, y, z, 0.0, 0.025, 0.0);
+        level.addParticle(ParticleTypes.WITCH, x, y, z, 0.0, 0.025, 0.0);
         if (random.nextInt(3) == 0) {
-            level.addParticle(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
-                    x, y, z, 0.0, 0.01, 0.0);
+            level.addParticle(ParticleTypes.HAPPY_VILLAGER, x, y, z, 0.0, 0.01, 0.0);
         }
     }
 
@@ -87,10 +92,5 @@ public class EmeraldFireBlock extends Block {
     public boolean propagatesSkylightDown(BlockState state, net.minecraft.world.level.BlockGetter level,
                                           BlockPos pos) {
         return true;
-    }
-
-    @Override
-    public int getLightEmission(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
-        return 12;
     }
 }
