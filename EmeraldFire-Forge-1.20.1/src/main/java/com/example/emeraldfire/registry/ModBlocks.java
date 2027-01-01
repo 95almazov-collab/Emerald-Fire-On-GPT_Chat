@@ -16,6 +16,7 @@ public class ModBlocks {
     public static final RegistryObject<Block> EMERALD_FIRE = BLOCKS.register("emerald_fire",
             () -> new EmeraldFireBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GREEN)
+                    .lightLevel(state -> 12)
                     .noCollission()
                     .instabreak()
                     .noLootTable()
